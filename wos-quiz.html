@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WOS – Quiz do sprawdzianu</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1f2430;--mu:#6b7280;--ac:#2c4fd8;--ok:#1f9d55;--ko:#d6403a;--bd:#e3dfd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--card:#1e222b;--tx:#eceef3;--mu:#9aa1b0;--ac:#7c97ff;--ok:#43c47c;--ko:#ff6b63;--bd:#2d3240}}
+:root[data-theme="dark"]{--bg:#14161c;--card:#1e222b;--tx:#eceef3;--mu:#9aa1b0;--ac:#7c97ff;--ok:#43c47c;--ko:#ff6b63;--bd:#2d3240}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.5rem;margin:8px 0 4px}
+.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.95rem;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.cat{display:inline-block;font-size:.75rem;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:20px;padding:2px 10px;margin-bottom:10px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:9px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 15%,var(--card))}
+.opt:disabled{cursor:default}
+.fb{border-left:4px solid var(--ac);padding:8px 12px;margin:12px 0;background:var(--bg);border-radius:0 8px 8px 0;font-size:.95rem}
+.btn{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.big{font-size:2.4rem;font-weight:700;margin:4px 0}
+.mode label{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;cursor:pointer}
+ul.rev{padding-left:18px;margin:8px 0}
+ul.rev li{margin-bottom:10px;font-size:.95rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🏛️ WOS – Quiz do sprawdzianu</h1>
+<p class="sub">Klasa 1 liceum · człowiek w społeczeństwie, państwo, demokracja, Konstytucja RP</p>
+
+<section id="start" class="card">
+  <div class="mode">
+    <label><input type="radio" name="m" value="test" checked><span><b>Tryb sprawdzianu</b> – 3 życia ❤️❤️❤️, punkty i seria poprawnych odpowiedzi</span></label>
+    <label><input type="radio" name="m" value="learn"><span><b>Tryb nauki</b> – bez limitu błędów, po każdym pytaniu wyjaśnienie</span></label>
+  </div>
+  <div class="row"><button class="btn" id="go">Zaczynam!</button></div>
+</section>
+
+<section id="game" class="hide">
+  <div class="top"><span id="prog"></span><span id="lives"></span><span id="score"></span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="card">
+    <span class="cat" id="cat"></span>
+    <p class="q" id="q"></p>
+    <div id="opts"></div>
+    <div id="fb" class="fb hide"></div>
+    <div class="row"><button class="btn hide" id="next">Dalej →</button></div>
+  </div>
+</section>
+
+<section id="end" class="card hide">
+  <div id="endbody"></div>
+  <div class="row"><button class="btn" id="again">Zagraj jeszcze raz</button></div>
+</section>
+</main>
+
+<script>
+const Q=[
+["Człowiek i grupy","Socjalizacja pierwotna odbywa się przede wszystkim w:",["rodzinie","szkole","miejscu pracy","grupie rówieśniczej"],0,"To w rodzinie dziecko uczy się języka, podstawowych norm i wartości."],
+["Człowiek i grupy","Grupa pierwotna charakteryzuje się:",["bezpośrednimi, osobistymi więziami","formalną strukturą i przepisami","dużą liczbą anonimowych członków","przymusowym członkostwem"],0,"Przykłady grup pierwotnych: rodzina, paczka przyjaciół."],
+["Człowiek i grupy","Rola społeczna to:",["zespół oczekiwań i zachowań związanych z daną pozycją społeczną","zawód wykonywany przez człowieka","indywidualna cecha charakteru","kara za złamanie normy"],0,"Np. rola ucznia, rodzica, sąsiada – każda wiąże się z innymi oczekiwaniami."],
+["Człowiek i grupy","Stereotyp to:",["uproszczony, utrwalony obraz grupy ludzi","poparte badaniami twierdzenie o grupie","negatywna ocena konkretnej osoby","norma prawna"],0,"Stereotypy upraszczają rzeczywistość i często prowadzą do uprzedzeń."],
+["Normy i kontrola","Norma społeczna to:",["wzór zachowania wskazujący, jak należy postępować","zawsze przepis prawa","statystyczna średnia","zakaz wprowadzony przez rząd"],0,"Normy mogą być prawne, moralne lub obyczajowe."],
+["Normy i kontrola","Mandat za przekroczenie prędkości to przykład sankcji:",["negatywnej formalnej","pozytywnej formalnej","negatywnej nieformalnej","pozytywnej nieformalnej"],0,"Formalna = nakładana przez instytucję, negatywna = kara."],
+["Normy i kontrola","Pochwała od przyjaciół za pomoc innym to sankcja:",["pozytywna nieformalna","pozytywna formalna","negatywna nieformalna","negatywna formalna"],0,"Nieformalna, bo pochodzi od otoczenia, a nie od instytucji; pozytywna, bo jest nagrodą."],
+["Normy i kontrola","Awans z pracownika biurowego na stanowisko dyrektora to mobilność społeczna:",["pionowa wstępująca","pionowa zstępująca","pozioma","międzypokoleniowa zstępująca"],0,"Pionowa = zmiana pozycji w hierarchii; tu na wyższą."],
+["Państwo i władza","Kto jest autorem koncepcji trójpodziału władzy?",["Monteskiusz","Platon","Marks","Hobbes"],0,"Monteskiusz w dziele „O duchu praw” (1748)."],
+["Państwo i władza","Sejm należy do władzy:",["ustawodawczej","wykonawczej","sądowniczej","kontrolnej"],0,"Władza ustawodawcza tworzy prawo – Sejm i Senat."],
+["Państwo i władza","Zwierzchnikiem Sił Zbrojnych RP w czasie pokoju jest:",["Prezydent RP","Premier","Minister obrony narodowej","Marszałek Sejmu"],0,"Prezydent jest zwierzchnikiem Sił Zbrojnych (art. 134 Konstytucji)."],
+["Państwo i władza","Kadencja Sejmu RP trwa:",["4 lata","5 lat","6 lat","3 lata"],0,"Kadencja Sejmu i Senatu trwa 4 lata."],
+["Państwo i władza","Ilu posłów liczy Sejm, a ilu senatorów Senat?",["460 i 100","400 i 100","460 i 150","300 i 100"],0,"Sejm: 460 posłów, Senat: 100 senatorów."],
+["Państwo i władza","Kadencja Prezydenta RP trwa 5 lat. Ile razy może być wybrany?",["maksymalnie dwa razy","dowolną liczbę razy","tylko raz","trzy razy"],0,"Prezydent może pełnić urząd maksymalnie przez dwie kadencje."],
+["Demokracja i prawa","Wybory do Sejmu są między innymi:",["proporcjonalne","większościowe","jawne","pośrednie"],0,"Wybory do Sejmu: powszechne, równe, bezpośrednie, proporcjonalne i tajne."],
+["Demokracja i prawa","Bierne prawo wyborcze do Sejmu przysługuje od:",["21 lat","18 lat","25 lat","35 lat"],0,"Czynne – od 18 lat (głosowanie); bierne do Sejmu – od 21 (kandydowanie). Do Senatu 30, na Prezydenta 35 lat."],
+["Demokracja i prawa","Referendum to forma demokracji:",["bezpośredniej","przedstawicielskiej","deliberacyjnej","autorytarnej"],0,"Obywatele sami rozstrzygają kwestię, bez pośrednictwa przedstawicieli."],
+["Demokracja i prawa","Które z poniższych jest organizacją społeczeństwa obywatelskiego?",["fundacja lub stowarzyszenie","Sejm","Policja","Narodowy Bank Polski"],0,"Organizacje pozarządowe (NGO) działają niezależnie od władzy państwowej."],
+["Konstytucja i prawa","Najwyższym aktem prawnym w Polsce jest:",["Konstytucja RP z 1997 r.","kodeks cywilny","rozporządzenie Rady Ministrów","ustawa o prawach człowieka"],0,"Pozostałe akty muszą być z nią zgodne."],
+["Konstytucja i prawa","Zgodność ustaw z Konstytucją bada:",["Trybunał Konstytucyjny","Sąd Najwyższy","Rzecznik Praw Dziecka","Najwyższa Izba Kontroli"],0,"Trybunał Konstytucyjny orzeka o hierarchicznej zgodności norm prawnych."],
+["Konstytucja i prawa","Rzecznik Praw Obywatelskich:",["stoi na straży wolności i praw obywateli","wydaje wyroki","uchwala ustawy","kieruje rządem"],0,"RPO może m.in. zwracać się do sądów i Trybunału Konstytucyjnego."],
+["Konstytucja i prawa","Powszechną Deklarację Praw Człowieka uchwaliło ONZ w roku:",["1948","1918","1989","1997"],0,"Deklaracja została uchwalona 10 grudnia 1948 r."]
+];
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let order,i,lives,score,streak,mode,wrong,done;
+function show(id){["start","game","end"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function start(){
+  mode=document.querySelector("input[name=m]:checked").value;
+  order=sh(Q);i=0;lives=3;score=0;streak=0;wrong=[];
+  show("game");render();
+}
+function hud(){
+  $("prog").textContent="Pytanie "+(i+1)+" / "+order.length;
+  $("lives").textContent=mode==="test"?"❤️".repeat(lives)+"🖤".repeat(3-lives):"📖 nauka";
+  $("score").textContent="⭐ "+score+(streak>1?" · 🔥"+streak:"");
+  $("pb").style.width=(i/order.length*100)+"%";
+}
+function render(){
+  const [c,q,o,a,e]=order[i];
+  hud();done=false;
+  $("cat").textContent=c;$("q").textContent=q;
+  $("fb").classList.add("hide");$("next").classList.add("hide");
+  const box=$("opts");box.innerHTML="";
+  sh(o.map((t,k)=>({t,k}))).forEach(x=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=x.t;
+    b.onclick=()=>pick(b,x.k===a);b.dataset.c=x.k===a?"1":"";
+    box.appendChild(b);
+  });
+}
+function pick(b,right){
+  if(done)return;done=true;
+  const [c,q,o,a,e]=order[i];
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.c)x.classList.add("ok")});
+  if(right){streak++;score+=10+Math.min(streak-1,5)*2;}
+  else{b.classList.add("ko");streak=0;wrong.push(order[i]);if(mode==="test")lives--;}
+  hud();
+  const f=$("fb");f.classList.remove("hide");
+  f.textContent=(right?"✅ Dobrze! ":"❌ Niestety nie. Poprawna odpowiedź: „"+o[a]+"”. ")+e;
+  const n=$("next");n.classList.remove("hide");
+  n.textContent=(lives<=0||i===order.length-1)?"Zobacz wynik":"Dalej →";
+}
+function finish(){
+  const total=order.length,ok=total-wrong.length;
+  const over=mode==="test"&&lives<=0;
+  const answered=over?i+1:total;
+  const good=answered-wrong.length;
+  const pct=Math.round(good/answered*100);
+  let msg=pct>=90?"Świetnie – jesteś gotowy/a na sprawdzian! 🏆":pct>=70?"Dobrze, jeszcze krótka powtórka błędów. 👍":pct>=50?"Połowa za Tobą – przejrzyj poniższe powtórki. 📚":"Warto jeszcze raz przejść materiał i spróbować ponownie. 💪";
+  let h=(over?"<p>💔 Skończyły się życia.</p>":"")+"<div class='big'>"+score+" pkt</div><p><b>"+good+" / "+answered+"</b> poprawnych ("+pct+"%). "+msg+"</p>";
+  if(wrong.length){h+="<h3>Do powtórki</h3><ul class='rev'>"+wrong.map(w=>"<li><b>"+w[1]+"</b><br>✔ "+w[2][w[3]]+" – "+w[4]+"</li>").join("")+"</ul>"}
+  $("endbody").innerHTML=h;show("end");
+}
+$("go").onclick=start;
+$("again").onclick=()=>show("start");
+$("next").onclick=()=>{
+  if(lives<=0||i===order.length-1){i=Math.min(i,order.length-1);finish();return}
+  i++;render();
+};
+</script>
+</body>
+</html>
